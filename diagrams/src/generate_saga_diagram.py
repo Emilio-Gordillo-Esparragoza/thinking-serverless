@@ -3,11 +3,11 @@ Generate conceptual diagrams for README sections.
 Requires: pip install matplotlib
 """
 from pathlib import Path
-import math
-import matplotlib.pyplot as plt
-from matplotlib.patches import FancyBboxPatch, Polygon, Circle, Rectangle
-from matplotlib.offsetbox import OffsetImage, AnnotationBbox
+
 import matplotlib.image as mpimg
+import matplotlib.pyplot as plt
+from matplotlib.offsetbox import AnnotationBbox, OffsetImage
+from matplotlib.patches import FancyBboxPatch
 
 OUT = Path(__file__).resolve().parent.parent / "output"
 OUT.mkdir(parents=True, exist_ok=True)
@@ -56,11 +56,11 @@ def box(ax, x, y, w, h, text, color=LIGHT_BLUE, edge=BLUE, fontsize=10.5,
 
 def arrow(ax, x1, y1, x2, y2, color=GRAY, text=None, lw=1.8, style="-|>", fs=9, text_offset=(0, 0.12)):
     ax.annotate("", xy=(x2, y2), xytext=(x1, y1),
-                arrowprops=dict(arrowstyle=style, color=color, lw=lw))
+                arrowprops={"arrowstyle": style, "color": color, "lw": lw})
     if text:
         mx, my = (x1 + x2) / 2 + text_offset[0], (y1 + y2) / 2 + text_offset[1]
         ax.text(mx, my, text, ha="center", va="bottom", fontsize=fs, color=GRAY,
-                bbox=dict(boxstyle="round,pad=0.15", fc=BG, ec="none", alpha=0.9))
+                bbox={"boxstyle": "round,pad=0.15", "fc": BG, "ec": "none", "alpha": 0.9})
 
 
 def setup(title, w=12, h=5, xlim=(0, 10), ylim=(0, 6)):
@@ -105,7 +105,7 @@ def event_driven_saga():
         # line down with "Fail" in middle
         ax.plot([x, x], [2.6, 1.7], color="#B85C5C", lw=1.6)
         ax.text(x+0.15, 2.15, "Fail", ha="left", va="center", fontsize=8.5, color="#B85C5C",
-                bbox=dict(boxstyle="round,pad=0.12", fc=BG, ec="none"))
+                bbox={"boxstyle": "round,pad=0.12", "fc": BG, "ec": "none"})
 
     ax.text(6.0, 0.35, "Saga: local steps + compensations on failure",
             ha="center", va="center", fontsize=11, color=GRAY, style="italic")

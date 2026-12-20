@@ -1,8 +1,8 @@
 import json
 import os
 import sys
-from datetime import datetime, timezone
-from typing import Any, Dict
+from datetime import UTC, datetime
+from typing import Any
 
 sys.path.insert(
     0, os.path.join(os.path.dirname(__file__), "..", "..", "..", "..")
@@ -15,7 +15,7 @@ AML_THRESHOLD_CENTS = int(os.getenv("AML_THRESHOLD_CENTS", "1000000"))
 FRAUD_THRESHOLD_CENTS = int(os.getenv("FRAUD_THRESHOLD_CENTS", "5000000"))
 
 
-def _validate(body: Dict[str, Any]) -> None:
+def _validate(body: dict[str, Any]) -> None:
     required = {"accountId", "amount", "currency", "type"}
     missing = required - set(body.keys())
     if missing:
@@ -27,7 +27,7 @@ def _validate(body: Dict[str, Any]) -> None:
         raise ValueError(f"type must be one of {valid_types}")
 
 
-def _run_compliance(transaction_id: str, amount: int) -> Dict[str, Any]:
+def _run_compliance(transaction_id: str, amount: int) -> dict[str, Any]:
     flagged = amount > AML_THRESHOLD_CENTS
     if flagged:
         log_struct(
@@ -43,7 +43,7 @@ def _run_compliance(transaction_id: str, amount: int) -> Dict[str, Any]:
     }
 
 
-def _run_fraud_check(transaction_id: str, amount: int, tx_type: str) -> Dict[str, Any]:
+def _run_fraud_check(transaction_id: str, amount: int, tx_type: str) -> dict[str, Any]:
     score = 0.0
     if amount > 10_000_000:
         score += 0.4
@@ -66,7 +66,7 @@ def _run_fraud_check(transaction_id: str, amount: int, tx_type: str) -> Dict[str
 
 def _update_ledger(
     transaction_id: str, account_id: str, amount: int, tx_type: str
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     debit = {
         "entryId": f"{transaction_id}-debit",
         "accountId": account_id,
@@ -88,7 +88,7 @@ def _update_ledger(
     return {"debit": debit, "credit": credit}
 
 
-def _respond(status_code: int, body: Dict[str, Any]) -> Dict[str, Any]:
+def _respond(status_code: int, body: dict[str, Any]) -> dict[str, Any]:
     return {
         "statusCode": status_code,
         "headers": {"Content-Type": "application/json"},
@@ -96,7 +96,7 @@ def _respond(status_code: int, body: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def lambda_handler(event: Dict[str, Any], context: Any) -> Dict[str, Any]:
+def lambda_handler(event: dict[str, Any], context: Any) -> dict[str, Any]:
     try:
         body = event.get("body", {})
         if isinstance(body, str):
@@ -104,7 +104,7 @@ def lambda_handler(event: Dict[str, Any], context: Any) -> Dict[str, Any]:
 
         _validate(body)
 
-        transaction_id = f"tx-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S%f')}"
+        transaction_id = f"tx-{datetime.now(UTC).strftime('%Y%m%d%H%M%S%f')}"
         amount = body["amount"]
         account_id = body["accountId"]
         tx_type = body["type"]

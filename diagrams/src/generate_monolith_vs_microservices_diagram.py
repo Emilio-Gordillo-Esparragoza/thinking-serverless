@@ -3,10 +3,11 @@ Generate diagram: Modular Monolith vs Microservices.
 Requires: pip install matplotlib
 """
 from pathlib import Path
-import matplotlib.pyplot as plt
-from matplotlib.patches import FancyBboxPatch, Ellipse, Rectangle
-from matplotlib.offsetbox import OffsetImage, AnnotationBbox
+
 import matplotlib.image as mpimg
+import matplotlib.pyplot as plt
+from matplotlib.offsetbox import AnnotationBbox, OffsetImage
+from matplotlib.patches import Ellipse, FancyBboxPatch, Rectangle
 
 OUT = Path(__file__).resolve().parent.parent / "output"
 OUT.mkdir(parents=True, exist_ok=True)
@@ -105,12 +106,12 @@ for i, t in enumerate(["Simple start, one deploy", "Clear module boundaries"]):
     ax.text(2.9, 0.75 - i*0.30, f"• {t}", ha="center", va="center", fontsize=10.5, color=DARK)
 
 # middle arrow
-ax.annotate("", xy=(6.2, 3.4), xytext=(5.6, 3.4), arrowprops=dict(arrowstyle="-|>", color=GRAY, lw=2.2))
+ax.annotate("", xy=(6.2, 3.4), xytext=(5.6, 3.4), arrowprops={"arrowstyle": "-|>", "color": GRAY, "lw": 2.2})
 ax.text(5.9, 3.75, "split when\nneeded", ha="center", va="bottom", fontsize=9.5, color="#5F6B7A")
 
 # --- Microservices (separate boxes) + title tag
 ax.text(10.05, 5.85, "Microservices", ha="center", va="center", fontsize=15, fontweight="bold", color=GREEN,
-        bbox=dict(boxstyle="round,pad=0.25", fc=LIGHT_GREEN, ec=GREEN, linewidth=1.6))
+        bbox={"boxstyle": "round,pad=0.25", "fc": LIGHT_GREEN, "ec": GREEN, "linewidth": 1.6})
 ax.text(10.05, 5.45, "Independent deploy / scale / ownership", ha="center", va="center", fontsize=10.5, color="#5F6B7A")
 
 services = [

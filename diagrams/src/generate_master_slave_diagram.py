@@ -3,10 +3,11 @@ Generate diagram: Master-Slave (Primary/Replica) pattern.
 Requires: pip install matplotlib
 """
 from pathlib import Path
-import matplotlib.pyplot as plt
-from matplotlib.patches import FancyBboxPatch
-from matplotlib.offsetbox import OffsetImage, AnnotationBbox
+
 import matplotlib.image as mpimg
+import matplotlib.pyplot as plt
+from matplotlib.offsetbox import AnnotationBbox, OffsetImage
+from matplotlib.patches import FancyBboxPatch
 
 OUT = Path(__file__).resolve().parent.parent / "output"
 OUT.mkdir(parents=True, exist_ok=True)
@@ -39,11 +40,11 @@ def box(ax, x, y, w, h, color=LIGHT_BLUE, edge=BLUE):
 
 def arrow(ax, x1, y1, x2, y2, color=GRAY, lw=1.8, text=None, text_dx=0.1, text_dy=0.0):
     ax.annotate("", xy=(x2, y2), xytext=(x1, y1),
-                arrowprops=dict(arrowstyle="-|>", color=color, lw=lw))
+                arrowprops={"arrowstyle": "-|>", "color": color, "lw": lw})
     if text:
         mx, my = (x1 + x2) / 2, (y1 + y2) / 2
         ax.text(mx + text_dx, my + text_dy, text, ha="left", va="center", fontsize=9, color=GRAY,
-                bbox=dict(boxstyle="round,pad=0.12", fc=BG, ec="none", alpha=0.95))
+                bbox={"boxstyle": "round,pad=0.12", "fc": BG, "ec": "none", "alpha": 0.95})
 
 
 fig, ax = plt.subplots(figsize=(12, 6.8))

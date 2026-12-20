@@ -1,8 +1,8 @@
 import json
 import os
 import sys
-from datetime import datetime, timezone
-from typing import Any, Dict
+from datetime import UTC, datetime
+from typing import Any
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "..", ".."))
 from shared.utils.logger import get_logger, log_struct
@@ -10,7 +10,7 @@ from shared.utils.logger import get_logger, log_struct
 logger = get_logger(__name__)
 
 
-def _parse_sqs_event(event: Dict[str, Any]) -> list[Dict[str, Any]]:
+def _parse_sqs_event(event: dict[str, Any]) -> list[dict[str, Any]]:
     records = []
     for record in event.get("Records", []):
         try:
@@ -23,13 +23,13 @@ def _parse_sqs_event(event: Dict[str, Any]) -> list[Dict[str, Any]]:
 
 
 def _build_ledger_entries(
-    transaction: Dict[str, Any],
-) -> tuple[Dict[str, Any], Dict[str, Any]]:
+    transaction: dict[str, Any],
+) -> tuple[dict[str, Any], dict[str, Any]]:
     tx_id = transaction.get("transactionId", "unknown")
     account_id = transaction.get("accountId", "unknown")
     amount = transaction.get("amount", 0)
     tx_type = transaction.get("type", "unknown")
-    now = datetime.now(timezone.utc).isoformat()
+    now = datetime.now(UTC).isoformat()
 
     debit = {
         "entryId": f"{tx_id}-debit",
@@ -50,7 +50,7 @@ def _build_ledger_entries(
     return debit, credit
 
 
-def lambda_handler(event: Dict[str, Any], context: Any) -> None:
+def lambda_handler(event: dict[str, Any], context: Any) -> None:
     transactions = _parse_sqs_event(event)
     if not transactions:
         log_struct(logger, logger.level, "No valid transactions to process")

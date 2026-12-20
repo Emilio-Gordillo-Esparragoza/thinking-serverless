@@ -3,10 +3,11 @@ Generate diagram: When to use Lambda vs EC2.
 Requires: pip install matplotlib
 """
 from pathlib import Path
-import matplotlib.pyplot as plt
-from matplotlib.patches import FancyBboxPatch, Polygon
-from matplotlib.offsetbox import OffsetImage, AnnotationBbox
+
 import matplotlib.image as mpimg
+import matplotlib.pyplot as plt
+from matplotlib.offsetbox import AnnotationBbox, OffsetImage
+from matplotlib.patches import FancyBboxPatch, Polygon
 
 OUT = Path(__file__).resolve().parent.parent / "output"
 OUT.mkdir(parents=True, exist_ok=True)
@@ -40,7 +41,7 @@ def box(ax, x, y, w, h, color=LIGHT_BLUE, edge=BLUE):
 
 def arrow(ax, x1, y1, x2, y2, color=GRAY, lw=2.0):
     ax.annotate("", xy=(x2, y2), xytext=(x1, y1),
-                arrowprops=dict(arrowstyle="-|>", color=color, lw=lw))
+                arrowprops={"arrowstyle": "-|>", "color": color, "lw": lw})
 
 
 fig, ax = plt.subplots(figsize=(13.5, 5.8))
@@ -79,9 +80,9 @@ ax.text(cx, cy, "Need more\ncontrol/time?", ha="center", va="center", fontsize=1
 arrow(ax, 4.2, 3.1, 5.0, 3.1)
 arrow(ax, 7.8, 3.1, 7.0, 3.1)
 ax.text(4.6, 3.4, "simple", ha="center", fontsize=10, color=GREEN, fontweight="bold",
-        bbox=dict(boxstyle="round,pad=0.15", fc=BG, ec="none"))
+        bbox={"boxstyle": "round,pad=0.15", "fc": BG, "ec": "none"})
 ax.text(7.4, 3.4, "complex", ha="center", fontsize=10, color=BLUE, fontweight="bold",
-        bbox=dict(boxstyle="round,pad=0.15", fc=BG, ec="none"))
+        bbox={"boxstyle": "round,pad=0.15", "fc": BG, "ec": "none"})
 
 ax.text(6.0, 0.4, "Start with Lambda. Move when limits hit.",
         ha="center", va="center", fontsize=11.5, color="#5F6B7A", style="italic")

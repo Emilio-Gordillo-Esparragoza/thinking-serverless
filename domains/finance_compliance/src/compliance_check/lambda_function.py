@@ -1,7 +1,7 @@
 import json
 import os
 import sys
-from typing import Any, Dict
+from typing import Any
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "..", ".."))
 from shared.utils.logger import get_logger, log_struct
@@ -11,7 +11,7 @@ logger = get_logger(__name__)
 AML_THRESHOLD_CENTS = int(os.getenv("AML_THRESHOLD_CENTS", "1000000"))
 
 
-def _parse_sqs_event(event: Dict[str, Any]) -> list[Dict[str, Any]]:
+def _parse_sqs_event(event: dict[str, Any]) -> list[dict[str, Any]]:
     records = []
     for record in event.get("Records", []):
         try:
@@ -23,7 +23,7 @@ def _parse_sqs_event(event: Dict[str, Any]) -> list[Dict[str, Any]]:
     return records
 
 
-def _run_aml_check(transaction: Dict[str, Any]) -> Dict[str, Any]:
+def _run_aml_check(transaction: dict[str, Any]) -> dict[str, Any]:
     amount = transaction.get("amount", 0)
     flagged = amount > AML_THRESHOLD_CENTS
     return {
@@ -35,7 +35,7 @@ def _run_aml_check(transaction: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def lambda_handler(event: Dict[str, Any], context: Any) -> None:
+def lambda_handler(event: dict[str, Any], context: Any) -> None:
     transactions = _parse_sqs_event(event)
     if not transactions:
         log_struct(logger, logger.level, "No valid transactions to process")

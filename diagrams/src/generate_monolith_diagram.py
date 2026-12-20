@@ -6,11 +6,12 @@ Requires: pip install diagrams  |  Graphviz on PATH.
 Layout: left-to-right, clusters rendered horizontally.
 """
 
-from diagrams import Diagram, Cluster, Edge
-from diagrams.aws.network import APIGateway
 from diagrams.aws.compute import Lambda
 from diagrams.aws.general import General
+from diagrams.aws.network import APIGateway
 from diagrams.onprem.client import User
+
+from diagrams import Cluster, Diagram, Edge
 
 OUTPUT_FILE = "monolith_architecture"
 

@@ -2,12 +2,13 @@
 Generate conceptual diagrams for README sections.
 Requires: pip install matplotlib
 """
-from pathlib import Path
 import math
-import matplotlib.pyplot as plt
-from matplotlib.patches import FancyBboxPatch, Polygon, Circle, Rectangle
-from matplotlib.offsetbox import OffsetImage, AnnotationBbox
+from pathlib import Path
+
 import matplotlib.image as mpimg
+import matplotlib.pyplot as plt
+from matplotlib.offsetbox import AnnotationBbox, OffsetImage
+from matplotlib.patches import FancyBboxPatch, Polygon
 
 OUT = Path(__file__).resolve().parent.parent / "output"
 OUT.mkdir(parents=True, exist_ok=True)
@@ -56,11 +57,11 @@ def box(ax, x, y, w, h, text, color=LIGHT_BLUE, edge=BLUE, fontsize=10.5,
 
 def arrow(ax, x1, y1, x2, y2, color=GRAY, text=None, lw=1.8, style="-|>", fs=9, text_offset=(0, 0.12)):
     ax.annotate("", xy=(x2, y2), xytext=(x1, y1),
-                arrowprops=dict(arrowstyle=style, color=color, lw=lw))
+                arrowprops={"arrowstyle": style, "color": color, "lw": lw})
     if text:
         mx, my = (x1 + x2) / 2 + text_offset[0], (y1 + y2) / 2 + text_offset[1]
         ax.text(mx, my, text, ha="center", va="bottom", fontsize=fs, color=GRAY,
-                bbox=dict(boxstyle="round,pad=0.15", fc=BG, ec="none", alpha=0.9))
+                bbox={"boxstyle": "round,pad=0.15", "fc": BG, "ec": "none", "alpha": 0.9})
 
 
 def setup(title, w=12, h=5, xlim=(0, 10), ylim=(0, 6)):
@@ -104,13 +105,13 @@ def hexagonal():
 
     # Labels around outer hexagon
     ax.text(1.2, 4.8, "API Gateway\nSQS / HTTP", ha="center", va="center", fontsize=9, color=DARK,
-            bbox=dict(boxstyle="round,pad=0.3", fc=LIGHT_ORANGE, ec=ORANGE))
+            bbox={"boxstyle": "round,pad=0.3", "fc": LIGHT_ORANGE, "ec": ORANGE})
     ax.text(8.8, 4.8, "DynamoDB\nEventBridge", ha="center", va="center", fontsize=9, color=DARK,
-            bbox=dict(boxstyle="round,pad=0.3", fc=LIGHT_ORANGE, ec=ORANGE))
+            bbox={"boxstyle": "round,pad=0.3", "fc": LIGHT_ORANGE, "ec": ORANGE})
     ax.text(1.2, 1.2, "Tests\nUnit / Integration", ha="center", va="center", fontsize=9, color=DARK,
-            bbox=dict(boxstyle="round,pad=0.3", fc=LIGHT_GRAY, ec=GRAY))
+            bbox={"boxstyle": "round,pad=0.3", "fc": LIGHT_GRAY, "ec": GRAY})
     ax.text(8.8, 1.2, "SAM / Terraform\nInfra", ha="center", va="center", fontsize=9, color=DARK,
-            bbox=dict(boxstyle="round,pad=0.3", fc=LIGHT_GRAY, ec=GRAY))
+            bbox={"boxstyle": "round,pad=0.3", "fc": LIGHT_GRAY, "ec": GRAY})
 
     # arrows
     arrow(ax, 2.2, 4.6, 3.1, 3.9, color=GRAY)

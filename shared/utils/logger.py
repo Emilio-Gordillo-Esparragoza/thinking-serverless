@@ -3,7 +3,6 @@ import logging
 import os
 from typing import Any
 
-
 _LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO").upper()
 
 

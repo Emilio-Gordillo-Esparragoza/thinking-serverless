@@ -3,10 +3,11 @@ Generate diagram: Replicas vs Snapshots vs Blue/Green.
 Requires: pip install matplotlib
 """
 from pathlib import Path
-import matplotlib.pyplot as plt
-from matplotlib.patches import FancyBboxPatch
-from matplotlib.offsetbox import OffsetImage, AnnotationBbox
+
 import matplotlib.image as mpimg
+import matplotlib.pyplot as plt
+from matplotlib.offsetbox import AnnotationBbox, OffsetImage
+from matplotlib.patches import FancyBboxPatch
 
 OUT = Path(__file__).resolve().parent.parent / "output"
 OUT.mkdir(parents=True, exist_ok=True)
@@ -40,11 +41,11 @@ def box(ax, x, y, w, h, color, edge, lw=1.4):
 
 def arrow(ax, x1, y1, x2, y2, color=GRAY, text=None, lw=1.8):
     ax.annotate("", xy=(x2, y2), xytext=(x1, y1),
-                arrowprops=dict(arrowstyle="-|>", color=color, lw=lw))
+                arrowprops={"arrowstyle": "-|>", "color": color, "lw": lw})
     if text:
         mx, my = (x1 + x2) / 2, (y1 + y2) / 2
         ax.text(mx, my + 0.2, text, ha="center", va="bottom", fontsize=10.5, color=DARK,
-                fontweight="bold", bbox=dict(boxstyle="round,pad=0.15", fc=BG, ec="none"))
+                fontweight="bold", bbox={"boxstyle": "round,pad=0.15", "fc": BG, "ec": "none"})
 
 
 fig, ax = plt.subplots(figsize=(14, 6.6))

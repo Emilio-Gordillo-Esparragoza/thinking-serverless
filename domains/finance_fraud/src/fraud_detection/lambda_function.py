@@ -1,7 +1,7 @@
 import json
 import os
 import sys
-from typing import Any, Dict
+from typing import Any
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "..", ".."))
 from shared.utils.logger import get_logger, log_struct
@@ -11,7 +11,7 @@ logger = get_logger(__name__)
 FRAUD_SCORE_THRESHOLD = float(os.getenv("FRAUD_SCORE_THRESHOLD", "0.8"))
 
 
-def _parse_sqs_event(event: Dict[str, Any]) -> list[Dict[str, Any]]:
+def _parse_sqs_event(event: dict[str, Any]) -> list[dict[str, Any]]:
     records = []
     for record in event.get("Records", []):
         try:
@@ -23,7 +23,7 @@ def _parse_sqs_event(event: Dict[str, Any]) -> list[Dict[str, Any]]:
     return records
 
 
-def _calculate_fraud_score(transaction: Dict[str, Any]) -> float:
+def _calculate_fraud_score(transaction: dict[str, Any]) -> float:
     amount = transaction.get("amount", 0)
     score = 0.0
     if amount > 10_000_000:
@@ -35,7 +35,7 @@ def _calculate_fraud_score(transaction: Dict[str, Any]) -> float:
     return min(score, 1.0)
 
 
-def lambda_handler(event: Dict[str, Any], context: Any) -> None:
+def lambda_handler(event: dict[str, Any], context: Any) -> None:
     transactions = _parse_sqs_event(event)
     if not transactions:
         log_struct(logger, logger.level, "No valid transactions to process")

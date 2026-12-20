@@ -5,11 +5,12 @@ Requires: pip install diagrams  |  Graphviz installed on the system PATH.
 Layout: left-to-right, clusters rendered horizontally.
 """
 
-from diagrams import Diagram, Cluster, Edge
-from diagrams.aws.network import APIGateway
 from diagrams.aws.compute import Lambda
-from diagrams.aws.integration import Eventbridge, SQS
+from diagrams.aws.integration import SQS, Eventbridge
+from diagrams.aws.network import APIGateway
 from diagrams.onprem.client import User
+
+from diagrams import Cluster, Diagram, Edge
 
 OUTPUT_FILE = "fanout_architecture"
 

@@ -2,7 +2,9 @@
 Generate diagram: Event-Driven Architecture.
 Requires: pip install diagrams  |  Graphviz installed on PATH.
 """
-import sys, os
+import os
+import sys
+
 _root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 sys.path = [p for p in sys.path if os.path.abspath(p or os.getcwd()) != _root]
 if "" in sys.path:
@@ -11,9 +13,10 @@ gv = r"C:\Program Files\Graphviz\bin"
 if os.path.isdir(gv) and gv not in os.environ.get("PATH", ""):
     os.environ["PATH"] = gv + os.pathsep + os.environ.get("PATH", "")
 
-from diagrams import Diagram, Cluster, Edge
 from diagrams.aws.compute import Lambda
-from diagrams.aws.integration import Eventbridge, SQS, SNS
+from diagrams.aws.integration import SNS, SQS, Eventbridge
+
+from diagrams import Cluster, Diagram, Edge
 
 graph_attr = {"fontsize": "13", "bgcolor": "white", "pad": "0.8", "splines": "spline", "nodesep": "0.7", "ranksep": "0.9"}
 
