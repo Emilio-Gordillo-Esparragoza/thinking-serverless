@@ -50,13 +50,16 @@ A real project includes:
 You can create everything from the **AWS Dashboard** (click by click), but soon you'll find that **IaC** is much better:
 
 - **Terraform**, **CloudFormation** or **Ansible** define the whole architecture as text.
-- You can **automate deployments** with GitHub Actions (merging to `main` updates everything).
+- **Automate deployments** with GitHub Actions (merging to `main` updates everything).
 - With a single command (`terraform destroy` or `sam delete`) you shut down everything and **stop paying**.
 - **Local testing** before deploying: [LocalStack](https://www.localstack.cloud/) or [floci](https://github.com/floci-io/floci-cli) simulate AWS on your machine with zero cost.
 
-> **What is SAM?**  
-> AWS SAM (Serverless Application Model) is an open‑source framework to define Lambda functions, API Gateway, and more using simplified CloudFormation. It includes local emulation with `sam local start-api`.
+![GUI vs IaC](diagrams/output/gui_vs_iac.png)
 
+> **What is SAM?**  
+> AWS SAM (Serverless Application Model) is an open-source framework to define Lambda functions, API Gateway, and more using simplified CloudFormation. It includes local emulation with `sam local start-api`.
+
+> **Rule:** Prefer IaC for automations, GUI for one-time setup.
 ---
 
 ## 2. Translating AWS
@@ -81,6 +84,8 @@ You can create everything from the **AWS Dashboard** (click by click), but soon 
 | **Step Functions** | Visual workflows for distributed applications.         | ✅ Yes       |
 
 ### When to use EC2 or ECS instead of Lambda?
+
+![Lambda vs EC2](diagrams/output/lambda_vs_ec2_ecs.png)
 
 - **Lambda** has a 15‑minute execution timeout and 10 GB of memory. Ideal for short processes, async events, lightweight APIs.
 - **EC2** or **ECS** (with Fargate or EC2 launch type) is needed when:
@@ -109,7 +114,11 @@ The following principles and patterns form the backbone of successful serverless
 
 ### Hexagonal / Clean Architecture deep dive
 
-The hexagonal (ports & adapters) architecture is a natural fit for serverless because it treats cloud services (SQS, API Gateway, S3) as external “adapters” that plug into your business logic.
+![Hexagonal / Clean Architecture](diagrams/output/hexagonal_architecture.png)
+
+> **Note:** **Core** = business rules. **Ports** = interfaces. **Adapters** = AWS/DB/HTTP implementations.
+
+The hexagonal (ports & adapters) architecture is a natural fit for serverless because it treats cloud services (SQS, API Gateway, S3) as external "adapters" that plug into your business logic.
 
 A typical **serverless hexagonal structure** looks like:
 ```
@@ -135,11 +144,15 @@ A typical **serverless hexagonal structure** looks like:
 
 ### Event‑driven architectures
 
+![Event-Driven Architecture](diagrams/output/event_driven_architecture.png)
+
 Serverless shines with event‑driven systems. Instead of choreographing every step, services emit events and react to them.
 
 - **Choreography**: each service emits domain events (e.g., `OrderPlaced`) to EventBridge; other services subscribe independently. Great for autonomous teams.
 - **Orchestration**: Step Functions coordinate a long‑running saga, managing retries, compensations, and human approvals. Perfect for business processes like order fulfillment.
 - **Dead Letter Queues (DLQ)**: always attach a DLQ to Lambda or SQS to capture failed events for later inspection and replay.
+
+![Saga / Orchestration](diagrams/output/event_driven_saga.png)
 
 **Event design rules**:
 - Events should be **facts, not commands** (e.g., `PaymentCompleted`, not `ProcessPayment`).
@@ -147,6 +160,8 @@ Serverless shines with event‑driven systems. Instead of choreographing every s
 - Version events from day one (e.g., `v1.order.placed`), using an event bus rule to route older versions.
 
 ### Monolith vs Microservices in Serverless
+
+![Modular Monolith vs Microservices](diagrams/output/monolith_vs_microservices.png)
 
 In serverless, a “monolith” can be a single Lambda with several endpoints (managed with frameworks like FastAPI + Mangum) while still enjoying scale‑to‑zero. Microservices are natural, but premature decomposition is costly.
 
@@ -186,12 +201,18 @@ Adopt a **“documentation as code”** mindset: everything lives in the reposit
    - **When**: At every major fork in the design (e.g., “Chose DynamoDB over RDS for user sessions because of access patterns and scale‑to‑zero cost”).
    - **Why**: ADRs prevent endless re‑debates when new team members join. They document the “why” behind the architecture.
 
-2. **C4 model diagrams** (Context, Containers, Components, Code)  
-   - **Level 1 – Context**: Shows the system, its users, and external systems. Suitable for business stakeholders and CTOs.
-   - **Level 2 – Containers**: The high‑level technical building blocks (e.g., “React SPA”, “API Gateway”, “Orders Lambda”, “DynamoDB”). Perfect for architects and new developers.
-   - **Level 3 – Components**: The inside of a container – Lambda functions, SQS queues, Step Functions state machine. Used by developers during feature work.
-   - **Level 4 – Code** (optional): UML class/sequence diagrams generated from the code or maintained sparingly.
-   - **Tooling**: Use [Structurizr DSL](https://structurizr.com/) or PlantUML committed next to the code. Diagrams are rendered in the CI pipeline and published to the repo’s wiki.
+2. **C4 model diagrams** (Context, Containers, Components, Code)
+
+```mermaid
+flowchart TB
+    L1["Level 1: Context<br/>System + users + external systems"]
+    L2["Level 2: Containers<br/>SPA / API Gateway / Lambda / DynamoDB"]
+    L3["Level 3: Components<br/>Functions / queues / workflows inside a container"]
+    L4["Level 4: Code<br/>Classes / sequences (optional)"]
+    L1 --> L2 --> L3 --> L4
+```
+
+   - **Tooling**: Use [Structurizr DSL](https://structurizr.com/) or PlantUML committed next to the code. Diagrams are rendered in the CI pipeline and published to the repo's wiki.
 
 3. **API documentation (OpenAPI / AsyncAPI)**  
    - REST and HTTP APIs use **OpenAPI 3.x**. The spec is the source of truth, generating both human‑readable docs (Swagger UI) and SDKs.
@@ -239,6 +260,14 @@ A classic database design question is whether to choose a relational or a NoSQL 
 | **NoSQL database** | Flexible schemas and high scale for key/value or document access | Use DynamoDB for high-throughput, low-ops workloads |
 
 > In serverless, database design often matters more than the database brand. The biggest win is choosing a model that matches the way your application actually reads and writes data.
+
+![SQL vs NoSQL](diagrams/output/databases_basics.png)
+
+![Master-Slave / Primary-Replica](diagrams/output/db_master_slave.png)
+
+> **Rule:** Many reads? Use master-slave (one writer, many readers).
+
+![Replicas vs Snapshots vs Blue/Green](diagrams/output/db_replication_bluegreen.png)
 
 ### Load balancers and entry points
 
